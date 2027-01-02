@@ -6,13 +6,13 @@
 
 **AttoLang (formerly Oreslang)** is the public language name. This repository is maintained at `atto-lang/atto-hpc-finance`, with historical material from `ores-truffle-oreslang/oreslang-hpc-finance`. Existing history, issue/PR records, CI results, commands, and implementation status are not assumed identical across the two repos. The content and example commands below document this checkout, and legacy `.ores`, `oreslang-*` names and ABI/wire interfaces remain compatibility surfaces until proven migrations.
 
-**[atto-spec](https://github.com/atto-lang/atto-spec)** is the canonical normative language specification (not old Oreslang README files); [atto-platform-conformance](https://github.com/atto-lang/atto-platform-conformance) owns portable positive/negative guest tests, and [atto-common-source](https://github.com/atto-lang/atto-common-source) owns portable `.atto` library code. Source design targets include `snake_case`, explicit `borrow!`/`take!`/`share!`/`copy!`/`copy!!`, [implicit argument borrowing](https://github.com/atto-lang/atto-spec/blob/main/language/implicit-argument-borrow-v1.md), [file/module `define const` with permitted one-time nonthrowing `os.read_env`](https://github.com/atto-lang/atto-spec/blob/main/language/file-module-const-v1.md) and [bitwise shifts `<<<`/`>>>`/`ashr` versus `<<`/`>>` stream operations](https://github.com/atto-lang/atto-spec/blob/main/language/bitwise-and-stream-operators-v1.md). These are intended semantics, not evidence this old project executes them.
+**[atto-spec](https://github.com/atto-lang/atto-spec)** is the canonical normative language specification (not old AttoLang README files); [atto-platform-conformance](https://github.com/atto-lang/atto-platform-conformance) owns portable positive/negative guest tests, and [atto-common-source](https://github.com/atto-lang/atto-common-source) owns portable `.atto` library code. Source design targets include `snake_case`, explicit `borrow!`/`take!`/`share!`/`copy!`/`copy!!`, [implicit argument borrowing](https://github.com/atto-lang/atto-spec/blob/main/language/implicit-argument-borrow-v1.md), [file/module `define const` with permitted one-time nonthrowing `os.read_env`](https://github.com/atto-lang/atto-spec/blob/main/language/file-module-const-v1.md) and [bitwise shifts `<<<`/`>>>`/`ashr` versus `<<`/`>>` stream operations](https://github.com/atto-lang/atto-spec/blob/main/language/bitwise-and-stream-operators-v1.md). These are intended semantics, not evidence this old project executes them.
 
 No Python scripts, generators or test/CI harnesses for new AttoLang work; prefer Rust tools when necessary. Compiler/runtime parity requires exact commits/tree, toolchain, actual positive and negative compiled guest tests, and explicit unsupported/failed/not-executed results. Host-only tests or zero-step Actions cannot certify language support.
 
-High-performance finance, trading, quantitative research, and HPC routines for Oreslang.
+High-performance finance, trading, quantitative research, and HPC routines for AttoLang.
 
-This repository is intentionally **outside Oreslang core**. It is the proving ground for data-oriented kernels, actor-driven streaming pipelines, deterministic numerical routines, and future SIMD/GPU backends without coupling finance-domain APIs to the language/runtime.
+This repository is intentionally **outside AttoLang core**. It is the proving ground for data-oriented kernels, actor-driven streaming pipelines, deterministic numerical routines, and future SIMD/GPU backends without coupling finance-domain APIs to the language/runtime.
 
 ## Architectural rule
 
@@ -48,17 +48,17 @@ An actor should normally hand a dense batch or bounded view to a pure kernel ins
 
 ## Bootstrap status
 
-The draft implementation now contains both a dependency-free Rust correctness oracle and the first Oreslang implementation tranche.
+The draft implementation now contains both a dependency-free Rust correctness oracle and the first AttoLang implementation tranche.
 
 - `src/model.ores` — closed/AOT-safe finance data shapes.
-- `src/scalar.ores` — validated scalar Oreslang kernels for simple returns, rolling mean, mean, sample variance, and maximum drawdown.
+- `src/scalar.ores` — validated scalar AttoLang kernels for simple returns, rolling mean, mean, sample variance, and maximum drawdown.
 - `src/kernels.ores` — `Region<T>` data-oriented kernels with explicit effects, SoA layout, automatic placement, SIMD/parallel loops, chunked Welford statistics, signal generation, order intent, and risk gating.
 - `design/pipeline.ores` — reviewed actor/compute topology kept outside source roots until OresVM has an explicit transferable-region capability; raw writable `Region<T>` is intentionally not mailbox-sendable.
 - `tests/scalar_smoke.ores` — executable smoke fixture for the integrated upstream language surface.
 - `fixtures/core-golden.json` — shared numerical vectors/error cases for cross-language parity.
 - `reference/rust/` — scalar parity/correctness oracle; it is not the public implementation.
 
-The Oreslang source deliberately targets active compiler/runtime contracts that are still split across upstream draft PRs. `docs/upstream-feature-matrix.md` records those dependencies. Two upstream seams remain explicit: direct `compute fnc` calls still execute synchronously in the current reference interpreter, and hardened actor boundaries correctly reject raw `Region<T>` mailbox values. Oreslang runtime issue #236 tracks the required unique region-transfer capability plus an awaitable compute-submission boundary; the library will not weaken either safety rule locally.
+The AttoLang source deliberately targets active compiler/runtime contracts that are still split across upstream draft PRs. `docs/upstream-feature-matrix.md` records those dependencies. Two upstream seams remain explicit: direct `compute fnc` calls still execute synchronously in the current reference interpreter, and hardened actor boundaries correctly reject raw `Region<T>` mailbox values. AttoLang runtime issue #236 tracks the required unique region-transfer capability plus an awaitable compute-submission boundary; the library will not weaken either safety rule locally.
 
 See:
 
@@ -79,7 +79,7 @@ A [repository-specific compiler compatibility matrix](docs/compiler-pr-sync.md) 
 The `Numerical reference oracle` workflow runs Rust formatting, all oracle tests,
 and Clippy with warnings denied on pushes and pull requests. It uses read-only
 permissions and no repository secrets; the oracle has no external dependencies.
-This gate validates the Rust reference only. It does not claim Oreslang kernel,
+This gate validates the Rust reference only. It does not claim AttoLang kernel,
 actor-region transfer, GPU, or cross-language parity coverage. Those remain
 subject to the compiler integration contracts above.
 

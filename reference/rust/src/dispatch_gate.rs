@@ -185,9 +185,7 @@ impl DispatchGate {
 
     pub fn cancel(&mut self, ticket: Ticket) -> Result<(), DispatchError> {
         match self.phase {
-            Phase::Pending(current)
-            | Phase::Staged(current, _)
-            | Phase::Fenced(current, _)
+            Phase::Pending(current) | Phase::Staged(current, _) | Phase::Fenced(current, _)
                 if current == ticket =>
             {
                 self.phase = Phase::Idle;
@@ -313,7 +311,12 @@ mod tests {
             gate.begin(1, shape(), bad, MathMode::Strict),
             Err(DispatchError::UntrustedCapacityMismatch)
         );
-        assert_eq!(gate.begin(1, shape(), lengths(), MathMode::Strict).unwrap().generation, 1);
+        assert_eq!(
+            gate.begin(1, shape(), lengths(), MathMode::Strict)
+                .unwrap()
+                .generation,
+            1
+        );
     }
 
     #[test]
@@ -332,16 +335,25 @@ mod tests {
         let mut gate = DispatchGate::new();
         let mut venue = MockVenue::default();
         let ticket = gate.begin(1, shape(), lengths(), MathMode::Strict).unwrap();
-        assert!(matches!(gate.authorize(ticket, order()), Err(DispatchError::NotFenced)));
+        assert!(matches!(
+            gate.authorize(ticket, order()),
+            Err(DispatchError::NotFenced)
+        ));
         assert_eq!(gate.record_fence(ticket), Err(DispatchError::NotStaged));
         gate.stage_decision(ticket, approved()).unwrap();
-        assert!(matches!(gate.authorize(ticket, order()), Err(DispatchError::NotFenced)));
+        assert!(matches!(
+            gate.authorize(ticket, order()),
+            Err(DispatchError::NotFenced)
+        ));
         assert_eq!(venue.calls, 0);
         gate.record_fence(ticket).unwrap();
         let permit = gate.authorize(ticket, order()).unwrap();
         assert_eq!(venue.submit(permit), ticket);
         assert_eq!(venue.calls, 1);
-        assert!(matches!(gate.authorize(ticket, order()), Err(DispatchError::NoActiveTask)));
+        assert!(matches!(
+            gate.authorize(ticket, order()),
+            Err(DispatchError::NoActiveTask)
+        ));
     }
 
     #[test]
@@ -349,9 +361,19 @@ mod tests {
         let mut gate = DispatchGate::new();
         let venue = MockVenue::default();
         let ticket = gate.begin(2, shape(), lengths(), MathMode::Strict).unwrap();
-        gate.stage_decision(ticket, RiskDecision { approved: false, reason_code: 1 }).unwrap();
+        gate.stage_decision(
+            ticket,
+            RiskDecision {
+                approved: false,
+                reason_code: 1,
+            },
+        )
+        .unwrap();
         gate.record_fence(ticket).unwrap();
-        assert!(matches!(gate.authorize(ticket, order()), Err(DispatchError::Denied)));
+        assert!(matches!(
+            gate.authorize(ticket, order()),
+            Err(DispatchError::Denied)
+        ));
         assert_eq!(venue.calls, 0);
     }
 
@@ -360,13 +382,32 @@ mod tests {
         let mut gate = DispatchGate::new();
         let venue = MockVenue::default();
         let ticket = gate.begin(3, shape(), lengths(), MathMode::Strict).unwrap();
-        gate.stage_decision(ticket, RiskDecision { approved: true, reason_code: 4 }).unwrap();
+        gate.stage_decision(
+            ticket,
+            RiskDecision {
+                approved: true,
+                reason_code: 4,
+            },
+        )
+        .unwrap();
         gate.record_fence(ticket).unwrap();
-        assert!(matches!(gate.authorize(ticket, order()), Err(DispatchError::Denied)));
+        assert!(matches!(
+            gate.authorize(ticket, order()),
+            Err(DispatchError::Denied)
+        ));
         let ticket = gate.begin(4, shape(), lengths(), MathMode::Strict).unwrap();
         gate.stage_decision(ticket, approved()).unwrap();
         gate.record_fence(ticket).unwrap();
-        assert!(matches!(gate.authorize(ticket, OrderIntent { quantity: f64::NAN, ..order() }), Err(DispatchError::InvalidOrder)));
+        assert!(matches!(
+            gate.authorize(
+                ticket,
+                OrderIntent {
+                    quantity: f64::NAN,
+                    ..order()
+                }
+            ),
+            Err(DispatchError::InvalidOrder)
+        ));
         assert_eq!(venue.calls, 0);
     }
 
@@ -375,23 +416,55 @@ mod tests {
         let cases = [
             OrderIntent { side: 0, ..order() },
             OrderIntent { side: 2, ..order() },
-            OrderIntent { side: 257, ..order() },
-            OrderIntent { quantity: 0.0, ..order() },
-            OrderIntent { quantity: -1.0, ..order() },
-            OrderIntent { quantity: f64::INFINITY, ..order() },
-            OrderIntent { quantity: 8.0, ..order() },
-            OrderIntent { limit_price: 0.0, ..order() },
-            OrderIntent { limit_price: f64::NEG_INFINITY, ..order() },
-            OrderIntent { max_quantity: f64::NAN, ..order() },
-            OrderIntent { max_quantity: -1.0, ..order() },
+            OrderIntent {
+                side: 257,
+                ..order()
+            },
+            OrderIntent {
+                quantity: 0.0,
+                ..order()
+            },
+            OrderIntent {
+                quantity: -1.0,
+                ..order()
+            },
+            OrderIntent {
+                quantity: f64::INFINITY,
+                ..order()
+            },
+            OrderIntent {
+                quantity: 8.0,
+                ..order()
+            },
+            OrderIntent {
+                limit_price: 0.0,
+                ..order()
+            },
+            OrderIntent {
+                limit_price: f64::NEG_INFINITY,
+                ..order()
+            },
+            OrderIntent {
+                max_quantity: f64::NAN,
+                ..order()
+            },
+            OrderIntent {
+                max_quantity: -1.0,
+                ..order()
+            },
         ];
         let mut gate = DispatchGate::new();
         let venue = MockVenue::default();
         for (i, bad_order) in cases.into_iter().enumerate() {
-            let ticket = gate.begin(i as u64, shape(), lengths(), MathMode::Strict).unwrap();
+            let ticket = gate
+                .begin(i as u64, shape(), lengths(), MathMode::Strict)
+                .unwrap();
             gate.stage_decision(ticket, approved()).unwrap();
             gate.record_fence(ticket).unwrap();
-            assert!(matches!(gate.authorize(ticket, bad_order), Err(DispatchError::InvalidOrder)));
+            assert!(matches!(
+                gate.authorize(ticket, bad_order),
+                Err(DispatchError::InvalidOrder)
+            ));
         }
         assert_eq!(venue.calls, 0);
     }
@@ -399,16 +472,29 @@ mod tests {
     #[test]
     fn stale_completion_cannot_authorize_reused_batch_id() {
         let mut gate = DispatchGate::new();
-        let first = gate.begin(10, shape(), lengths(), MathMode::Strict).unwrap();
+        let first = gate
+            .begin(10, shape(), lengths(), MathMode::Strict)
+            .unwrap();
         gate.stage_decision(first, approved()).unwrap();
         gate.record_fence(first).unwrap();
         gate.cancel(first).unwrap();
-        let second = gate.begin(10, shape(), lengths(), MathMode::Strict).unwrap();
+        let second = gate
+            .begin(10, shape(), lengths(), MathMode::Strict)
+            .unwrap();
         assert_ne!(first, second);
-        assert_eq!(gate.stage_decision(first, approved()), Err(DispatchError::WrongTicket));
-        assert!(matches!(gate.authorize(first, order()), Err(DispatchError::WrongTicket)));
+        assert_eq!(
+            gate.stage_decision(first, approved()),
+            Err(DispatchError::WrongTicket)
+        );
+        assert!(matches!(
+            gate.authorize(first, order()),
+            Err(DispatchError::WrongTicket)
+        ));
         assert_eq!(gate.record_fence(first), Err(DispatchError::NotStaged));
-        assert!(matches!(gate.authorize(second, order()), Err(DispatchError::NotFenced)));
+        assert!(matches!(
+            gate.authorize(second, order()),
+            Err(DispatchError::NotFenced)
+        ));
         gate.stage_decision(second, approved()).unwrap();
         gate.record_fence(second).unwrap();
         assert!(gate.authorize(second, order()).is_ok());
@@ -421,15 +507,26 @@ mod tests {
         gate.stage_decision(ticket, approved()).unwrap();
         gate.cancel(ticket).unwrap();
         assert_eq!(gate.record_fence(ticket), Err(DispatchError::NoActiveTask));
-        assert!(matches!(gate.authorize(ticket, order()), Err(DispatchError::NoActiveTask)));
+        assert!(matches!(
+            gate.authorize(ticket, order()),
+            Err(DispatchError::NoActiveTask)
+        ));
     }
 
     #[test]
     fn second_submission_waits_until_terminal_consumption() {
         let mut gate = DispatchGate::new();
         let first = gate.begin(1, shape(), lengths(), MathMode::Strict).unwrap();
-        assert_eq!(gate.begin(2, shape(), lengths(), MathMode::Strict), Err(DispatchError::Busy));
+        assert_eq!(
+            gate.begin(2, shape(), lengths(), MathMode::Strict),
+            Err(DispatchError::Busy)
+        );
         gate.cancel(first).unwrap();
-        assert_eq!(gate.begin(2, shape(), lengths(), MathMode::Strict).unwrap().generation, 2);
+        assert_eq!(
+            gate.begin(2, shape(), lengths(), MathMode::Strict)
+                .unwrap()
+                .generation,
+            2
+        );
     }
 }

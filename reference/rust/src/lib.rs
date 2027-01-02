@@ -496,25 +496,40 @@ mod tests {
     fn latest_signal_never_promotes_nonfinite_score_to_order() {
         assert_eq!(
             latest_signal(0.25, 0.10),
-            SignalDecision { score: 0.15, side: 1 }
+            SignalDecision {
+                score: 0.15,
+                side: 1
+            }
         );
         assert_eq!(latest_signal(-1.0, 0.0).side, -1);
         assert_eq!(latest_signal(0.0, 0.0).side, 0);
         assert_eq!(
             latest_signal(1e308, -1e308),
-            SignalDecision { score: 0.0, side: 0 }
+            SignalDecision {
+                score: 0.0,
+                side: 0
+            }
         );
         assert_eq!(
             latest_signal(f64::NAN, 0.0),
-            SignalDecision { score: 0.0, side: 0 }
+            SignalDecision {
+                score: 0.0,
+                side: 0
+            }
         );
         assert_eq!(
             latest_signal(f64::INFINITY, -1.0),
-            SignalDecision { score: 0.0, side: 0 }
+            SignalDecision {
+                score: 0.0,
+                side: 0
+            }
         );
         assert_eq!(
             latest_signal(1.0, f64::NEG_INFINITY),
-            SignalDecision { score: 0.0, side: 0 }
+            SignalDecision {
+                score: 0.0,
+                side: 0
+            }
         );
         // A rejected signal must remain rejected by the final limit gate.
         let denied = pretrade_risk_gate(latest_signal(1e308, -1e308).side, 1.0, 10.0, 2.0);
@@ -664,10 +679,7 @@ mod tests {
             sample_variance(&[f64::MAX, -f64::MAX]),
             Err(KernelError::NonFiniteResult { index: 0 })
         );
-        assert_eq!(
-            sample_variance(&[f64::MAX, f64::MAX]),
-            Ok(0.0)
-        );
+        assert_eq!(sample_variance(&[f64::MAX, f64::MAX]), Ok(0.0));
     }
 
     #[test]
